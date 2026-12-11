@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="lt" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prisijungimas | E. Dienynas</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="login-container">
+<h1>E. Dienynas</h1>
+<h2>Prisijungimas</h2>
+<form th:action="@{/login}" method="post">
+    <label for="organizationId">Mokyklos ID</label>
+    <input type="number" id="organizationId" name="organizationId" required>
+
+    <label for="username">Naudotojo vardas</label>
+    <input type="text" id="username" name="username" required>
+
+    <label for="password">Slaptažodis</label>
+    <input type="password" id="password" name="password" required>
+
+    <button type="submit">Prisijungti</button>
+    <p style="text-align: center; margin-top: 20px;">
+        Neturi paskyros?
+        <a th:href="@{/register}">Registruotis</a>
+    </p>
+</form>
+</div>
+</body>
+</html>

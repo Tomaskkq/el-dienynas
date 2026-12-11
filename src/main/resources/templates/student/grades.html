@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="lt" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Mano pažymiai | E. Dienynas</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+
+<body>
+
+<div class="grades-container">
+
+    <header class="grades-header">
+        <h1>Mano pažymiai</h1>
+        <a th:href="@{/dashboard}">Grįžti į dienyną</a>
+    </header>
+
+    <div th:if="${#lists.isEmpty(grades)}" class="empty-grades">
+        <h3>Pažymių kol kas nėra</h3>
+        <p>Gavus pirmuosius pažymius, jie bus rodomi čia.</p>
+    </div>
+
+    <table th:unless="${#lists.isEmpty(grades)}"
+           class="grades-table">
+
+        <thead>
+        <tr>
+            <th>Dalykas</th>
+            <th>Pažymys</th>
+            <th>Aprašymas</th>
+            <th>Data</th>
+        </tr>
+        </thead>
+
+        <tbody>
+        <tr th:each="grade : ${grades}">
+            <td th:text="${grade.subject.name}">Matematika</td>
+
+            <td>
+                <span class="grade-value"
+                      th:text="${grade.value}">10</span>
+            </td>
+
+            <td th:text="${grade.description != null
+                and !grade.description.isEmpty()
+                ? grade.description : '–'}">
+            </td>
+
+            <td th:text="${#temporals.format(grade.date, 'yyyy-MM-dd')}">
+                2026-12-10
+            </td>
+        </tr>
+        </tbody>
+    </table>
+
+</div>
+
+</body>
+</html>

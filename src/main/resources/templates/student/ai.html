@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="lt" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DI asistentas | E. Dienynas</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="ai-container">
+    <header class="ai-header">
+        <h1>DI mokymosi asistentas</h1>
+        <a th:href="@{/dashboard}">Grįžti į dienyną</a>
+    </header>
+
+    <div id="chat-messages" class="chat-messages">
+        <div class="ai-message">
+            Sveiki! Esu tavo mokymosi asistentas. Kuo galiu padėti?
+        </div>
+    </div>
+
+    <form id="chat-form" class="chat-form">
+        <input
+                type="text"
+                id="message"
+                placeholder="Parašyk savo klausimą..."
+                autocomplete="off"
+                required>
+        <button type="submit">Siųsti</button>
+    </form>
+</div>
+
+<script>
+    const chatForm = document.getElementById("chat-form");
+    const messageInput = document.getElementById("message");
+    const chatMessages = document.getElementById("chat-messages");
+    const sendButton = chatForm.querySelector("button");
+
+    function addMessage(content, className) {
+        const message = document.createElement("div");
+        message.className = className;
+        message.textContent = content;
+        chatMessages.appendChild(message);
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+
+    chatForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+
+        const message = messageInput.value.trim();
+
+        if (!message) return;
+
+        addMessage(message, "user-message");
+        messageInput.value = "";
+        sendButton.disabled = true;
+
+        const loadingMessage = document.createElement("div");
+        loadingMessage.className = "ai-message";
+        loadingMessage.textContent = "DI galvoja...";
+        chatMessages.appendChild(loadingMessage);
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+
+        try {
+            const response = await fetch("/api/ai/chat", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                credentials: "same-origin",
+                body: JSON.stringify({ message: message })
+            });
+
+            if (!response.ok) {
+                throw new Error("Serverio klaida: " + response.status);
+            }
+
+            const data = await response.json();
+            loadingMessage.textContent = data.answer;
+
+        } catch (error) {
+            loadingMessage.textContent =
+                "Nepavyko gauti AI atsakymo. Bandyk dar kartą.";
+        } finally {
+            sendButton.disabled = false;
+            messageInput.focus();
+        }
+    });
+</script>
+</body>
+
+</body>
+</html>

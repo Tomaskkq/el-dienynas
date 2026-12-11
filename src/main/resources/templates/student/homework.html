@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="lt" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Namų darbai | E. Dienynas</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<div class="grades-container">
+    <header class="grades-header">
+        <h1>Namų darbai</h1>
+        <a th:href="@{/dashboard}">Grįžti į dienyną</a>
+    </header>
+
+    <div th:if="${#lists.isEmpty(homework)}" class="empty-grades">
+        Namų darbų kol kas nėra.
+    </div>
+
+    <table th:unless="${#lists.isEmpty(homework)}" class="grades-table">
+        <thead>
+        <tr>
+            <th>Dalykas</th>
+            <th>Užduotis</th>
+            <th>Atlikimo terminas</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="item : ${homework}">
+            <td th:text="${item.subject.name}"></td>
+            <td th:text="${item.description}"></td>
+            <td th:text="${#temporals.format(item.dueDate, 'yyyy-MM-dd')}"></td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="lt" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mokinio aplinka | E. Dienynas</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="login-container">
+    <h1>E. Dienynas</h1>
+    <h2>Mokinio aplinka</h2>
+
+    <div class="dashboard-menu">
+        <a th:href="@{/student/grades}">Mano pažymiai</a>
+        <a th:href="@{/student/homework}">Namų darbai</a>
+        <a th:href="@{/student/exams}">Atsiskaitymai</a>
+        <a th:href="@{/student/ai}">DI mokymosi asistentas</a>
+    </div>
+
+    <form th:action="@{/logout}" method="post">
+        <button type="submit" class="logout-button">
+            Atsijungti
+        </button>
+    </form>
+</div>
+</body>
+</html>

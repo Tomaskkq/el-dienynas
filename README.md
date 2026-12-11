@@ -1,3 +1,4 @@
+````
 # [El. dienynas su DI mokymosi asistentu]
 
 Kursinio darbo I dalis: projektavimo dokumentas
@@ -282,45 +283,127 @@ DI asistentas pateiks mokiniui suprantamą rekomendaciją, paremtą pateiktais d
 | [DI gali neteisingai interpretuoti mokinio duomenis]          | [Naudosiu konkrečius testinius scenarijus ir tikrinsiu atsakymus]                                                |
 | [Naudotojo duomenys gali būti pasiekiami netinkamam asmeniui] | [Įgyvendinsiu autentifikaciją ir tikrinsiu, kad backend užklausos grąžintų tik prisijungusio naudotojo duomenis] |
 
-## AI modelio pasirinkimas
+## 8. Projekto paleidimas
 
-[Projektas naudoja Ollama, todėl naudotojas gali pats pasirinkti, kokį AI modelį naudoti.
+## AI modelio pasirinkimas ir Ollama paruošimas
 
-Įdiegti Ollama (ollama.com/download).
+Projektas naudoja lokaliai veikiančią Ollama paslaugą. Modelio pavadinimas konfigūruojamas per aplinkos kintamąjį `OLLAMA_MODEL`, todėl norint pakeisti modelį nereikia redaguoti `OllamaService.java`.
 
-Atsidaryti CMD arba terminalą.
+1. Įdiegti Ollama iš https://ollama.com/download.
+2. Atidaryti PowerShell arba kitą terminalą.
+3. Atsisiųsti norimą modelį, pavyzdžiui:
 
-Atsisiųsti norimą modelį komanda: ollama pull qwen3:8b
-(vietoje "qwen3:8b" norimas modelis, silpnesni modeliai gali blogai laikytis taisyklių, rekomenduojamas modelis: qwen3:8b)
+```powershell
+ollama pull qwen3:8b
+```
 
-Atidaryti OllamaService.java failą.
+4. Patikrinti įdiegtus modelius:
 
-Rasti modelio pavadinimo nustatymą "MODEL"
+```powershell
+ollama list
+```
 
-Pakeisti qwen3:8b į norimo ir Ollama įdiegto modelio pavadinimą.
+5. Projekto `.env` faile nurodyti norimo modelio pavadinimą:
 
-Pavyzdžiui: MODEL = "qwen3:8b"
+```.env
+OLLAMA_MODEL=qwen3:8b
+```
 
-Galima naudoti bet kurį su Ollama suderinamą ir kompiuteryje įdiegtą modelį.]
+Galima naudoti kitą su Ollama suderinamą modelį, jeigu jis atsisiųstas į kompiuterį. Pakeitus modelio pavadinimą `.env` faile, aplikacijos konteinerį reikia paleisti iš naujo arba atnaujinti komanda `docker compose up --build -d`.
 
-## Projekto paleidimas per IntelliJ IDEA
+## Projekto paleidimas per Docker Desktop
 
-[Atidaryti projektą IntelliJ IDEA aplinkoje.
+### Reikalavimai
 
-Įsitikinti, kad įdiegtas Java JDK (openjdk-25) ir Maven priklausomybės yra įkeltos.
+- Įdiegtas ir paleistas Docker Desktop.
+- Įdiegta Java 25 nebūtina aplikacijos konteineriui paleisti, nes Java aplinka įtraukiama į Docker atvaizdą. Java 25 ir Maven reikalingi, jei projektas testuojamas ar paleidžiamas tiesiogiai per IDE.
+- Įdiegta ir veikianti Ollama Windows kompiuteryje.
+- Ollama atsisiųstas bent vienas modelis, pavyzdžiui `qwen3:8b`.
+- Projekto šakniniame kataloge yra `Dockerfile`, `compose.yaml`, `.env` ir `pom.xml`.
 
-Įsitikinti, kad atsisiųstas AI modelis.
+### 1. Paruošti `.env` failą
 
-Atidaryti src/main/java/com/el_dienynas/Main.java.
+Projekto šakniniame kataloge sukurti `.env` failą. Pavyzdinis turinys:
 
-Paleisti klasę Main paspaudus Run.]
+```dotenv
+DB_NAME=el_dienynas
+DB_USERNAME=postgres
+DB_PASSWORD=PAKEISKITE_SLAPTAZODZIU
+JWT_SECRET=PAKEISKITE_SUGENERUOTU_SAUGIU_RAKTU
+OLLAMA_MODEL=qwen3:8b
+```
+
+`DB_PASSWORD` pakeisti savo duomenų bazės slaptažodžiu. `JWT_SECRET` turi būti ilgas, atsitiktinis slaptas raktas; jį galima sugeneruoti komanda `openssl rand -base64 32`, jei kompiuteryje įdiegtas OpenSSL.
+
+### 2. Patikrinti `compose.yaml`
+
+Jeigu kompiuteryje 5432 prievadą jau naudoja kita PostgreSQL instancija, `db` serviso `ports` eilutę galima pakeisti į `5433:5432`. Aplikacija konteinerių tinkle ir toliau jungiasi prie `db:5432`.
+
+### 3. Paleisti projektą
+
+1. Paleisti Docker Desktop.
+2. Įsitikinti, kad Ollama veikia Windows kompiuteryje.
+3. PowerShell lange pereiti į projekto šakninį katalogą – katalogą, kuriame yra `compose.yaml`.
+4. Paleisti:
+
+```powershell
+docker compose up --build -d
+```
+
+### 4. Patikrinti, ar konteineriai veikia
+
+```powershell
+docker compose ps
+```
+
+Tikimasi matyti:
+- `app` – `Up`;
+- `db` – `Up (healthy)`.
+
+Aplikacijos žurnalus galima stebėti:
+
+```powershell
+docker compose logs -f app
+```
+
+Išeiti iš žurnalų peržiūros paspaudus `Ctrl+C` galima saugiai – konteineriai toliau veiks fone.
+
+Aplikacija pasiekiama adresu: http://localhost:8080/login
+
+### Duomenų bazės duomenų išsaugojimas
+
+PostgreSQL duomenys saugomi Docker volume `postgres_data`. Todėl duomenys išlieka sustabdžius konteinerius, paleidus juos iš naujo arba panaudojus `docker compose down` ir vėl sukūrus konteinerius.
+
+**Nenaudoti `docker compose down -v`, jei norima išsaugoti duomenų bazės duomenis.**
 
 ## Testavimas
 
-[Atidaryti src/test/java/com/el_dienynas/AIResponseValidatorTest.java.
+Testus galima paleisti projekto šakniniame kataloge:
 
-Paspausti Run 'AIResponseValidatorTest'.]
+```powershell
+mvn test
+```
+
+Atskirai paleisti DI atsakymo validavimo testus:
+
+```powershell
+mvn test -Dtest=AIResponseValidatorTest
+```
+
+Organizacijų duomenų izoliacijos integracinį testą:
+
+```powershell
+mvn test -Dtest=OrganizationApiIsolationIntegrationTest
+```
+
+## Architektūros dokumentas
+
+[Architektūros dokumento pavadinimas: architekturos_dokumentas.md (įkeltas toje pačioje vietoje kur ir šis failas)]
 
 ## Šaltiniai
 
-[Nenaudota]
+- Ollama: https://ollama.com/download
+- Docker Desktop: https://www.docker.com/products/docker-desktop/
+
+
+````

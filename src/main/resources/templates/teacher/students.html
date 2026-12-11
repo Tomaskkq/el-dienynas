@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="lt" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mokiniai | E. Dienynas</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<div class="grades-container">
+    <header class="grades-header">
+        <h1>Mokiniai</h1>
+        <a th:href="@{/dashboard}">Grįžti į dienyną</a>
+    </header>
+
+    <div th:if="${#lists.isEmpty(students)}" class="empty-grades">
+        Mokinių kol kas nėra.
+    </div>
+
+    <table th:unless="${#lists.isEmpty(students)}" class="grades-table">
+        <thead>
+        <tr>
+            <th>Vardas, pavardė</th>
+            <th>Vartotojo vardas</th>
+            <th>Klasė</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="student : ${students}">
+            <td th:text="${student.fullName}"></td>
+            <td th:text="${student.username}"></td>
+            <td th:text="${student.className != null ? student.className : '-'}"></td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+
+</body>
+</html>

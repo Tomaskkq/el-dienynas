@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="lt" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Namų darbai | E. Dienynas</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<div class="grades-container">
+    <header class="grades-header">
+        <h1>Namų darbai</h1>
+        <a th:href="@{/dashboard}">Grįžti į dienyną</a>
+    </header>
+
+    <div th:if="${#lists.isEmpty(students)}" class="empty-grades">
+        Mokinių kol kas nėra.
+    </div>
+
+    <form th:unless="${#lists.isEmpty(students)}" th:action="@{/teacher/homework}" method="post">
+        <p class="empty-grades">
+            Namų darbas bus skirtas visai jūsų klasei.
+        </p>
+
+        <label for="subjectId">Dalykas</label>
+        <select id="subjectId" name="subjectId" required>
+            <option th:each="subject : ${subjects}"
+                    th:value="${subject.id}"
+                    th:text="${subject.name}">
+            </option>
+        </select>
+
+        <label for="description">Užduotis</label>
+        <input
+                type="text"
+                id="description"
+                name="description"
+                placeholder="Įveskite namų darbų užduotį"
+                required>
+
+        <label for="dueDate">Atlikimo terminas</label>
+        <input type="date" id="dueDate" name="dueDate" required>
+
+        <button type="submit">Skirti namų darbą visai klasei</button>
+    </form>
+</div>
+
+</body>
+</html>

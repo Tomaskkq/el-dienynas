@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="lt" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pažymiai | E. Dienynas</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<div class="grades-container">
+    <header class="grades-header">
+        <h1>Pažymiai</h1>
+        <a th:href="@{/dashboard}">Grįžti į dienyną</a>
+    </header>
+
+    <div th:if="${#lists.isEmpty(students)}" class="empty-grades">
+        Mokinių kol kas nėra.
+    </div>
+
+    <form th:unless="${#lists.isEmpty(students)}" th:action="@{/teacher/grades}" method="post">
+        <label for="studentId">Mokinys</label>
+        <select id="studentId" name="studentId" required>
+            <option th:each="student : ${students}"
+                    th:value="${student.id}"
+                    th:text="${student.fullName + ' (' + student.className + ')'}">
+            </option>
+        </select>
+
+        <label for="subjectId">Dalykas</label>
+        <select id="subjectId" name="subjectId" required>
+            <option th:each="subject : ${subjects}"
+                    th:value="${subject.id}"
+                    th:text="${subject.name}">
+            </option>
+        </select>
+
+        <label for="value">Pažymys</label>
+        <input
+                type="number"
+                id="value"
+                name="value"
+                min="1"
+                max="10"
+                placeholder="Įveskite pažymį nuo 1 iki 10"
+                required>
+
+        <label for="description">Aprašymas</label>
+        <input
+                type="text"
+                id="description"
+                name="description"
+                placeholder="Pvz. Savarankiškas darbas">
+
+        <label for="date">Data</label>
+        <input type="date" id="date" name="date" required>
+
+        <button type="submit">Įrašyti pažymį</button>
+    </form>
+</div>
+
+</body>
+</html>

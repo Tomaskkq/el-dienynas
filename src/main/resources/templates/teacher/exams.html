@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="lt" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Atsiskaitymai | E. Dienynas</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<div class="grades-container">
+    <header class="grades-header">
+        <h1>Atsiskaitymai</h1>
+        <a th:href="@{/dashboard}">Grįžti į dienyną</a>
+    </header>
+
+    <div th:if="${#lists.isEmpty(students)}" class="empty-grades">
+        Mokinių kol kas nėra.
+    </div>
+
+    <form th:unless="${#lists.isEmpty(students)}" th:action="@{/teacher/exams}" method="post">
+        <p class="empty-grades">
+            Atsiskaitymas bus skirtas visai jūsų klasei.
+        </p>
+
+        <label for="subjectId">Dalykas</label>
+        <select id="subjectId" name="subjectId" required>
+            <option th:each="subject : ${subjects}"
+                    th:value="${subject.id}"
+                    th:text="${subject.name}">
+            </option>
+        </select>
+
+        <label for="topic">Tema / atsiskaitymo tipas</label>
+        <input
+                type="text"
+                id="topic"
+                name="topic"
+                placeholder="Pvz. Kontrolinis darbas, savarankiškas darbas, testas..."
+                required>
+
+        <label for="date">Data</label>
+        <input type="date" id="date" name="date" required>
+
+        <button type="submit">Skirti atsiskaitymą visai klasei</button>
+    </form>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="lt" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Atsiskaitymai | E. Dienynas</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<div class="grades-container">
+
+    <header class="grades-header">
+        <h1>Mano atsiskaitymai</h1>
+        <a th:href="@{/dashboard}">Grįžti į dienyną</a>
+    </header>
+
+    <div th:if="${#lists.isEmpty(exams)}" class="empty-grades">
+        Atsiskaitymų kol kas nėra.
+    </div>
+
+    <table th:unless="${#lists.isEmpty(exams)}" class="grades-table">
+        <thead>
+        <tr>
+            <th>Dalykas</th>
+            <th>Tema</th>
+            <th>Data</th>
+        </tr>
+        </thead>
+
+        <tbody>
+        <tr th:each="exam : ${exams}">
+            <td th:text="${exam.subject.name}"></td>
+            <td th:text="${exam.topic}"></td>
+            <td th:text="${#temporals.format(exam.date, 'yyyy-MM-dd')}"></td>
+        </tr>
+        </tbody>
+    </table>
+
+</div>
+
+</body>
+</html>
